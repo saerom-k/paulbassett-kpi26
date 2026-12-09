@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>폴 바셋 점장회의 확인 시험</title>
+<title>26년 KPI 필기 평가</title>
 <style>
 :root{--ink:#231815;--sub:#76706c;--bg:#f6f3f2;--card:#fff;--line:#e6e0de;--red:#E4024C;--red-d:#b80040;--red-bg:#fdeaf0;--ok:#1f7a4d;--okbg:#e6f3ec;--bad:#c0392b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -255,6 +255,7 @@ async function init(){
   try{ S.cfg = await (await fetch(API)).json(); syncClock(S.cfg); }
   catch(e){ $('#loadMsg').textContent = '서버에 연결할 수 없습니다. 네트워크를 확인하고 새로고침해 주세요.'; return; }
   $('#t-title').textContent = S.cfg.title;
+  document.title = S.cfg.title;   // 브라우저 탭 제목도 Code.gs 의 TITLE 을 따라감
   $('#t-sub').textContent = '객관식(4지선다) + 단답형 · 총 ' + S.cfg.total + '문항';
   setBanner(S.cfg.state);
   renderStores('');
