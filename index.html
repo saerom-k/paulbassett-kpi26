@@ -438,8 +438,8 @@ function comeBack(){
 }
 $('#awOk').addEventListener('click', () => $('#awayModal').classList.add('hidden'));
 function throttled(type){ const n = Date.now(); if(S.lastEv[type] && n - S.lastEv[type] < 3000) return false; S.lastEv[type] = n; return true; }
-const onVis = () => { if(document.hidden) goAway('화면숨김(앱전환·잠금)'); else comeBack(); };
-const onBlur = () => { if(!S.finished) goAway('포커스이탈'); };
+const onVis = () => { if(document.hidden) goAway('앱전환·화면이탈'); else comeBack(); };
+const onBlur = () => { if(!S.finished) goAway('앱전환·화면이탈'); };
 const onFocus = () => comeBack();
 const onCopy = () => { if(!S.finished && throttled('copy')) logEv('복사'); };
 const onCtx = e => { if(S.finished) return; if(e.target.closest && e.target.closest('.q .tx, .qimg, .ch')){ e.preventDefault(); if(throttled('ctx')) logEv('길게누름'); } };
