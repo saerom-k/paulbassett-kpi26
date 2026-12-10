@@ -41,7 +41,9 @@ button.ghost{width:100%;padding:14px;border:2px solid var(--red);border-radius:1
 .banner.ready{background:#fff3d6;color:#8a5a00}.banner.open{background:var(--okbg);color:var(--ok)}.banner.closed{background:#ece8e7;color:var(--sub)}
 
 /* exam bar */
-.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:3px solid var(--red);padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+.top{position:sticky;top:0;z-index:5;background:#fff}
+.lockbar{background:#fdecef;color:var(--red-d);font-size:12px;font-weight:700;text-align:center;padding:5px 10px;border-bottom:1px solid #f3c6d2}
+.bar{background:#fff;border-bottom:3px solid var(--red);padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
 .bar img{height:34px;width:auto;flex:none}
 .bar .who{flex:1;min-width:0;font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar .tm{font-variant-numeric:tabular-nums;font-weight:800;font-size:19px;white-space:nowrap;color:var(--red)}
@@ -98,8 +100,20 @@ button.ghost{width:100%;padding:14px;border:2px solid var(--red);border-radius:1
 .perfect{text-align:center;padding:18px;color:var(--ok);font-weight:700}
 
 /* 제출 확인 모달 */
-#modal{position:fixed;inset:0;background:rgba(35,24,21,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+#modal,#noticeModal,#awayModal{position:fixed;inset:0;background:rgba(35,24,21,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
 .mbox{background:#fff;border-radius:16px;padding:22px 18px 18px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.nlist{margin:0 0 14px;padding:0;list-style:none;font-size:14px;line-height:1.55}
+.nlist li{position:relative;padding:0 0 7px 14px;word-break:keep-all}
+.nlist li:before{content:'';position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--red)}
+.nsub{font-size:13px;color:var(--sub);margin:-2px 0 10px}
+.nchk{display:flex;gap:10px;align-items:center;background:var(--red-bg);border-radius:10px;padding:11px 12px;margin-bottom:14px;font-size:14px;font-weight:700;cursor:pointer}
+.nchk input{width:20px;height:20px;accent-color:var(--red);flex:none}
+.mbtn.col{grid-template-columns:1fr}
+.mb.dis{background:#cfc8c6;border-color:#cfc8c6;color:#fff}
+.awbox{text-align:center}
+.awbox .ic{font-size:34px;line-height:1}
+.awbox .st{background:var(--red-bg);border-radius:10px;padding:10px;margin:0 0 12px;font-size:16px;font-weight:800;color:var(--red-d)}
+.awbox p{font-size:13.5px;color:var(--sub);margin:0 0 16px}
 .mbox h3{margin:0 0 8px;font-size:19px}
 .mbox p{margin:0 0 18px;font-size:15px;line-height:1.6}
 .mbox .warn{color:var(--red);font-weight:700;font-size:13px}
@@ -109,6 +123,9 @@ button.ghost{width:100%;padding:14px;border:2px solid var(--red);border-radius:1
 .mb.back{background:#fff;color:var(--red)}
 .mb.go{background:var(--red);color:#fff}
 .mb:disabled{opacity:.5}
+
+.nosel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.arow{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.arow:last-child{border-bottom:0}.arow span{color:var(--red-d);font-size:13px}
 
 /* 관리자 */
 .big2{font-size:48px;font-weight:800;color:var(--red);line-height:1.1}
@@ -139,31 +156,38 @@ button.ghost{width:100%;padding:14px;border:2px solid var(--red);border-radius:1
       <label class="f" for="nm">2. 이름</label>
       <input type="text" id="nm" placeholder="이름을 직접 입력" maxlength="20" autocomplete="off">
     </div>
-    <div class="card">
-      <label class="f">3. 응시 방식 <span style="font-weight:400;color:var(--sub)">(시험 중에도 바꿀 수 있어요)</span></label>
-      <div class="modes">
-        <div class="mode sel" data-m="full"><b>문제 보고 풀기</b><span>휴대폰 화면에서 문제를 보고 바로 답합니다.</span></div>
-        <div class="mode" data-m="paper"><b>답만 입력 (종이 시험지)</b><span>종이로 푼 뒤 답만 빠르게 입력합니다. (축약 화면)</span></div>
-      </div>
-    </div>
     <button class="primary" id="btnStart" disabled>시험 입장</button>
     <div class="err hidden" id="introErr"></div>
-    <p class="notice">※ 매장당 1개 답안만 인정됩니다. <b>'제출하기'를 누르면 답안 수정이 불가</b>하며, 제출 즉시 채점되어 점수와 오답노트가 표시됩니다. 제출 전에 화면을 닫아도 같은 휴대폰으로 다시 접속하면 이어서 풀 수 있습니다.</p>
+    <p class="notice">※ 매장당 1회만 응시할 수 있고, <b>'제출하기'를 누르면 답안 수정이 불가</b>합니다. 점수·정답·오답노트는 <b>시험 종료 후</b> 공개됩니다. 문제와 보기 순서는 사람마다 다르며, 시험 중 화면 이탈(다른 앱 전환 등)은 기록됩니다. 제출 전에 화면을 닫아도 같은 휴대폰으로 다시 입장하면 이어서 풀 수 있습니다.</p>
   </div>
 </div>
 
 <!-- 2. 시험 -->
 <div id="s-exam" class="hidden">
-  <div class="bar"><img class="lg" alt=""><div class="who" id="who"></div><div class="tm" id="tm">--:--<small>안내용 남은 시간</small></div></div>
-  <div class="prog"><i id="prog"></i></div>
+  <div class="top"><div class="bar"><img class="lg" alt=""><div class="who" id="who"></div><div class="tm" id="tm">--:--<small>안내용 남은 시간</small></div></div>
+  <div class="lockbar">🔒 시험 중 화면 이탈 시 기록이 남습니다.</div>
+  <div class="prog"><i id="prog"></i></div></div>
   <div class="wrap">
-    <div class="seg"><button data-m="full">문제 보며 풀기</button><button data-m="paper">답만 입력(축약)</button></div>
     <div id="qbox"></div>
   </div>
   <div class="foot"><div class="in">
     <button class="primary" id="btnSubmit">제출하기 (0/0)</button>
     <div class="err hidden" id="examErr" style="text-align:center"></div>
   </div></div>
+</div>
+
+<!-- 3. 제출 완료 (결과는 시험 종료 후 공개) -->
+<div id="s-done" class="hidden">
+  <div class="brand"><img class="lg" alt="Paul Bassett"></div>
+  <div class="wrap">
+    <div class="card done">
+      <div class="ic">✓</div>
+      <h2>제출 완료</h2>
+      <p id="dWho"></p>
+      <p style="margin-top:12px;color:var(--ink)">답안 수정은 불가합니다.<br>점수와 정답, 오답노트는 <b>시험이 종료되면</b><br>이 화면에 자동으로 표시됩니다.</p>
+    </div>
+    <p class="notice" style="text-align:center">이 화면을 열어 두시거나, 종료 후 같은 휴대폰으로 다시 접속해 입장하면 결과를 볼 수 있습니다.</p>
+  </div>
 </div>
 
 <!-- 4. 결과 -->
@@ -178,7 +202,7 @@ button.ghost{width:100%;padding:14px;border:2px solid var(--red);border-radius:1
     </div>
     <h2 style="font-size:17px;margin:20px 4px 10px">오답노트</h2>
     <div id="rWrong"></div>
-    <p class="notice" style="text-align:center">제출이 완료되어 더 이상 수정할 수 없습니다. 결과는 운영지원팀에 자동 전달되었습니다.</p>
+    <p class="notice" style="text-align:center">※ 문항 번호는 종이 시험지(원래 번호) 기준입니다. 휴대폰에서 문제를 보며 푸신 경우 화면에 보인 순서와 다를 수 있습니다. 결과는 운영지원팀에 자동 전달되었습니다.</p>
   </div>
 </div>
 
@@ -205,6 +229,7 @@ button.ghost{width:100%;padding:14px;border:2px solid var(--red);border-radius:1
       <div class="sub" style="margin:6px 0 0" id="aMeta"></div>
     </div>
     <div class="card"><label class="f">미제출 매장 (<span id="aNoCnt">0</span>)</label><div class="lst" id="aNo"></div></div>
+    <div class="card"><label class="f">화면 이탈 감지 (<span id="aAwayCnt">0</span>명) <span style="font-weight:400;color:var(--sub)">실시간</span></label><div id="aAway"></div></div>
     <button class="primary" id="aRef">새로고침</button>
   </div>
 </div>
@@ -213,6 +238,29 @@ button.ghost{width:100%;padding:14px;border:2px solid var(--red);border-radius:1
   <h3>제출하시겠습니까?</h3>
   <p id="mMsg"></p>
   <div class="mbtn"><button type="button" class="mb back" id="mBack">뒤로가기<small>(수정하기)</small></button><button type="button" class="mb go" id="mGo">제출하기</button></div>
+</div></div>
+
+<div id="noticeModal" class="hidden"><div class="mbox">
+  <h3>시험 응시 전 안내사항</h3>
+  <div class="nsub">공정한 평가를 위한 유의사항</div>
+  <ul class="nlist">
+    <li>시험 중 다른 앱 전환, 화면 이탈 시 기록이 남습니다.</li>
+    <li>문제 복사 및 화면 캡처 시도가 제한·기록됩니다.</li>
+    <li>문항은 모두 동일하며, 출제 순서는 응시자마다 다르게 출제됩니다.</li>
+    <li>답안 제출 후에는 수정 및 재응시가 불가합니다.</li>
+    <li>최종 점수와 정답은 시험 종료 후 확인하실 수 있습니다.</li>
+  </ul>
+  <label class="nchk"><input type="checkbox" id="nChk"><span>✅ 위 내용을 모두 확인했습니다.</span></label>
+  <div class="mbtn col"><button type="button" class="mb go dis" id="nGo" disabled>동의하고 시험 시작</button><button type="button" class="mb back" id="nCancel">취소</button></div>
+</div></div>
+
+<div id="awayModal" class="hidden"><div class="mbox awbox">
+  <div class="ic">⚠️</div>
+  <h3>화면 이탈이 감지되었습니다</h3>
+  <p style="color:var(--ink);font-size:14px;margin-bottom:12px">시험 화면을 벗어난 기록이 자동 저장되었습니다.</p>
+  <div class="st" id="awSt">누적 이탈: 1회 (0초)</div>
+  <p>원활한 시험 진행을 위해 화면 이탈에 유의해 주시기 바라며, 반복 이탈 시 별도 확인할 수 있습니다.</p>
+  <div class="mbtn col"><button type="button" class="mb go" id="awOk">시험 계속하기</button></div>
 </div></div>
 
 <div id="s-load" class="wrap"><p class="sub" id="loadMsg">불러오는 중...</p></div>
@@ -226,10 +274,10 @@ document.querySelectorAll('img.lg').forEach(i => i.src = LOGO);
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CIRC = ['①','②','③','④'];
-const S = { cfg:null, store:null, mode:'full', name:'', questions:[], answers:[], startAt:0, limitMin:30, skew:0,
-            submitted:false, lastSent:'', count:0, submittedAt:null, sending:false, poll:null, tick:null };
+const S = { cfg:null, store:null, name:'', questions:[], answers:[], startAt:0, limitMin:30, skew:0,
+            finished:false, sending:false, poll:null, tick:null, tracking:false, away:false, awayAt:0, lastEv:{} };
 
-const SCREENS = ['s-load','s-intro','s-exam','s-result','s-end','s-admin'];
+const SCREENS = ['s-load','s-intro','s-exam','s-done','s-result','s-end','s-admin'];
 function show(id){ SCREENS.forEach(x => $('#'+x).classList.toggle('hidden', x!==id)); window.scrollTo(0,0); }
 
 function token(){
@@ -239,13 +287,23 @@ function token(){
     return t;
   }catch(e){ return window.__tk || (window.__tk = Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)); }
 }
-function saveLocal(){ try{ localStorage.setItem('exam_state', JSON.stringify({store:S.store, name:S.name, mode:S.mode, answers:S.answers})); }catch(e){} }
+function saveLocal(){ try{ localStorage.setItem('exam_state', JSON.stringify({store:S.store, name:S.name, answers:S.answers})); }catch(e){} }
 function loadLocal(){ try{ const o = JSON.parse(localStorage.getItem('exam_state')||'null'); return (o && o.store===S.store) ? o : null; }catch(e){ return null; } }
+function loadLocalAny(){ try{ return JSON.parse(localStorage.getItem('exam_state')||'null'); }catch(e){ return null; } }
+function clearLocal(){ try{ localStorage.removeItem('exam_state'); }catch(e){} }
 
 async function api(body){ const r = await fetch(API, { method:'POST', body: JSON.stringify(body) }); return r.json(); }
 const syncClock = d => { if(d && d.now) S.skew = d.now - Date.now(); };
 const nowMs = () => Date.now() + S.skew;
 const fmtT = ms => new Date(ms).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+// 기기/브라우저 요약 (어떤 '앱'을 쓰는지는 브라우저가 알려주지 않음. 카카오톡·네이버 인앱 브라우저로 연 경우만 식별 가능)
+function deviceInfo(){
+  const u = navigator.userAgent || '';
+  const dev = /iPhone|iPad|iPod/.test(u) ? 'iOS' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : '기타';
+  const br = /KAKAOTALK/i.test(u) ? '카카오톡 인앱' : /NAVER\(inapp/i.test(u) ? '네이버 인앱' : /SamsungBrowser/i.test(u) ? '삼성인터넷' : /Whale/i.test(u) ? '웨일' : /Edg\//.test(u) ? 'Edge' : /CriOS|Chrome/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : '기타';
+  return dev + ' / ' + br;
+}
 
 /* ---------- 초기 로딩 ---------- */
 async function init(){
@@ -264,12 +322,10 @@ async function init(){
   checkReady();
   show('s-intro');
 }
-function loadLocalAny(){ try{ return JSON.parse(localStorage.getItem('exam_state')||'null'); }catch(e){ return null; } }
 function setBanner(st){
   const b = $('#banner'); b.className = 'banner ' + st;
   b.textContent = st==='ready' ? '시험 시작 전입니다. 진행자 안내 후 입장해 주세요.' : st==='open' ? '시험이 진행 중입니다.' : '시험이 종료되었습니다.';
 }
-
 function renderStores(q){
   const box = $('#storeList'); q = q.trim().toLowerCase();
   const list = S.cfg.stores.filter(s => s.toLowerCase().indexOf(q) >= 0);
@@ -283,18 +339,26 @@ $('#storeList').addEventListener('click', e => {
   renderStores($('#storeSearch').value); checkReady();
 });
 $('#nm').addEventListener('input', checkReady);
-document.querySelectorAll('.mode').forEach(m => m.addEventListener('click', () => {
-  document.querySelectorAll('.mode').forEach(x => x.classList.remove('sel')); m.classList.add('sel'); S.mode = m.dataset.m;
-}));
 function checkReady(){ $('#btnStart').disabled = !(S.store && $('#nm').value.trim()); }
+
+/* ---------- 입장 전 안내 ---------- */
+function askNotice(){
+  return new Promise(resolve => {
+    const m = $('#noticeModal'), chk = $('#nChk'), go = $('#nGo'), cn = $('#nCancel');
+    chk.checked = false; go.disabled = true; go.classList.add('dis'); m.classList.remove('hidden');
+    const done = v => { m.classList.add('hidden'); chk.onchange = go.onclick = cn.onclick = null; resolve(v); };
+    chk.onchange = () => { go.disabled = !chk.checked; go.classList.toggle('dis', !chk.checked); };
+    go.onclick = () => done(true); cn.onclick = () => done(false);
+  });
+}
 
 /* ---------- 입장 ---------- */
 $('#btnStart').addEventListener('click', async () => {
   const name = $('#nm').value.trim();
-  if(!confirm('[' + S.store + '] ' + name + '님\n입장할까요?')) return;
+  if(!(await askNotice())) return;
   const btn = $('#btnStart'); btn.disabled = true; btn.textContent = '확인 중...'; $('#introErr').classList.add('hidden');
   try{
-    const res = await api({ action:'start', store:S.store, name:name, mode:S.mode, token:token() });
+    const res = await api({ action:'start', store:S.store, name:name, token:token(), ua:deviceInfo() });
     if(!res.ok) throw new Error(res.error);
     S.name = res.name; enter(res);
   }catch(e){
@@ -302,59 +366,40 @@ $('#btnStart').addEventListener('click', async () => {
   }finally{ btn.textContent = '시험 입장'; checkReady(); }
 });
 
-function applyServer(res){
-  syncClock(res); S.startAt = res.startAt || 0; S.limitMin = res.limitMin || 30;
-  S.submitted = !!res.submitted; S.count = res.count || 0; S.submittedAt = res.submittedAt || null;
-}
-
 // 서버 상태에 맞는 화면으로
 function enter(res){
-  applyServer(res);
+  syncClock(res); S.startAt = res.startAt || 0; S.limitMin = res.limitMin || 30;
   if(res.questions) S.questions = res.questions;
-  if(res.submitted){ clearLocal(); return showResult(res.result, S.store + ' · ' + S.name); }   // 이미 제출 → 결과(수정 불가)
+  const who = S.store + ' · ' + S.name;
+  if(res.submitted){ clearLocal(); return res.result ? showResult(res.result, who) : showDone(); }   // 이미 제출 → 수정 불가
   if(res.state === 'closed') return show('s-end');
-  const loc = loadLocal();
-  S.answers = (loc && loc.answers && loc.answers.length === S.questions.length) ? loc.answers.slice() : S.questions.map(() => '');
+  const loc = loadLocal(), n = S.questions.length;
+  S.answers = (loc && loc.answers && loc.answers.length === n) ? loc.answers.slice() : S.questions.map(() => '');
   saveLocal(); openExam();
 }
-function clearLocal(){ try{ localStorage.removeItem('exam_state'); }catch(e){} }
 
 /* ---------- 시험 ---------- */
 function openExam(){
   S.finished = false;
   $('#who').textContent = S.store + ' · ' + S.name;
-  renderMode(); renderQuestions(); updateProgress(); show('s-exam');
-  startTimers(); window.addEventListener('beforeunload', guard);
+  renderQuestions(); updateProgress(); show('s-exam');
+  startTimers(); startTrack(); window.addEventListener('beforeunload', guard);
 }
 function guard(e){ if(!S.finished && S.answers.some(a => String(a).trim() !== '')){ e.preventDefault(); e.returnValue = ''; } }
 
-function renderMode(){ document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.m === S.mode)); }
-document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { S.mode = b.dataset.m; saveLocal(); renderMode(); renderQuestions(); }));
-
 function renderQuestions(){
-  const box = $('#qbox');
-  if(S.mode === 'paper'){
-    box.innerHTML = '<p class="legend">종이 시험지를 보고 번호를 누르세요. <b>★</b> 표시는 복수 선택(모두 고르기), 다시 누르면 해제됩니다.</p><div class="pg">' +
-    S.questions.map((q,i) => {
-      if(q.type === 'mc'){
-        const on = String(S.answers[i]).split(',');
-        return '<div class="pc" data-i="'+i+'"><div class="n">'+q.no+(q.multi?'★':'')+'</div><div class="opts">' +
-          [1,2,3,4].map(k => '<button type="button" class="ob'+(on.indexOf(String(k))>=0?' on':'')+'" data-v="'+k+'">'+k+'</button>').join('') + '</div></div>';
-      }
-      return '<div class="pc full" data-i="'+i+'"><div class="n">'+q.no+'<i>단답</i></div><div class="opts"><input type="text" placeholder="정답 입력" value="'+esc(S.answers[i])+'" autocomplete="off"></div></div>';
-    }).join('') + '</div>';
-  }else{
-    box.innerHTML = S.questions.map((q,i) => {
-      let body;
-      if(q.type === 'mc'){
-        const on = String(S.answers[i]).split(','), t = q.multi ? 'checkbox' : 'radio';
-        body = q.choices.map((c,k) => '<label class="ch'+(on.indexOf(String(k+1))>=0?' on':'')+'"><input type="'+t+'" name="q'+i+'" value="'+(k+1)+'"'+(on.indexOf(String(k+1))>=0?' checked':'')+'><span>'+CIRC[k]+' '+esc(c)+'</span></label>').join('');
-      }else{
-        body = '<input type="text" placeholder="정답을 입력하세요" value="'+esc(S.answers[i])+'" autocomplete="off">';
-      }
-      return '<div class="q" data-i="'+i+'"><div class="no">Q'+q.no+(q.type==='short'?' · 단답형':'')+(q.type==='mc'?'<span class="tag">'+(q.multi?'모두 고르시오':'1개만 고르시오')+'</span>':'')+'</div><div class="tx">'+esc(q.q)+'</div>'+(q.img==='logo'?'<img class="qimg" src="'+LOGO+'" alt="">':'')+body+'</div>';
-    }).join('');
-  }
+  // 사람마다 다른 문제 순서·보기 순서 (화면 번호는 보이는 순서)
+  $('#qbox').innerHTML = S.questions.map((q,pos) => {
+    const i = q.no - 1;
+    let body;
+    if(q.type === 'mc'){
+      const on = String(S.answers[i]).split(','), t = q.multi ? 'checkbox' : 'radio';
+      body = q.choices.map((c,k) => '<label class="ch nosel'+(on.indexOf(String(c.v))>=0?' on':'')+'"><input type="'+t+'" name="q'+i+'" value="'+c.v+'"'+(on.indexOf(String(c.v))>=0?' checked':'')+'><span>'+CIRC[k]+' '+esc(c.t)+'</span></label>').join('');
+    }else{
+      body = '<input type="text" placeholder="정답을 입력하세요" value="'+esc(S.answers[i])+'" autocomplete="off">';
+    }
+    return '<div class="q" data-i="'+i+'"><div class="no">Q'+(pos+1)+(q.type==='short'?' · 단답형':'')+(q.type==='mc'?'<span class="tag">'+(q.multi?'모두 고르시오':'1개만 고르시오')+'</span>':'')+'</div><div class="tx nosel">'+esc(q.q)+'</div>'+(q.img==='logo'?'<img class="qimg nosel" src="'+LOGO+'" alt="">':'')+body+'</div>';
+  }).join('');
 }
 $('#qbox').addEventListener('change', e => {
   const q = e.target.closest('[data-i]'); if(!q || (e.target.type !== 'radio' && e.target.type !== 'checkbox')) return;
@@ -367,20 +412,6 @@ $('#qbox').addEventListener('input', e => {
   const q = e.target.closest('[data-i]'); if(!q || e.target.type !== 'text') return;
   S.answers[+q.dataset.i] = e.target.value; changed();
 });
-$('#qbox').addEventListener('click', e => {
-  const b = e.target.closest('.ob'); if(!b) return;
-  const row = b.closest('[data-i]'), i = +row.dataset.i, v = b.dataset.v;
-  if(S.questions[i].multi){
-    let cur = S.answers[i] ? String(S.answers[i]).split(',') : [];
-    cur = cur.indexOf(v) >= 0 ? cur.filter(x => x !== v) : cur.concat(v);
-    S.answers[i] = cur.sort().join(',');
-  }else{
-    S.answers[i] = (S.answers[i] === v) ? '' : v;
-  }
-  const sel = String(S.answers[i]).split(',');
-  row.querySelectorAll('.ob').forEach(x => x.classList.toggle('on', sel.indexOf(x.dataset.v) >= 0));
-  changed();
-});
 function changed(){ saveLocal(); updateProgress(); }
 function answered(){ return S.answers.filter(a => String(a).trim() !== '').length; }
 function updateProgress(){
@@ -389,10 +420,42 @@ function updateProgress(){
   if(!S.sending) $('#btnSubmit').textContent = '제출하기 (' + n + '/' + t + ')';
 }
 
-/* ---------- 타이머(안내용) · 상태 확인 ---------- */
-function startTimers(){
-  stopTimers(); tickTimer(); S.tick = setInterval(tickTimer, 500); S.poll = setInterval(pollStatus, 10000);
+/* ---------- 화면 이탈 기록 (실시간) ---------- */
+function logEv(type, reason, sec){
+  const body = JSON.stringify({ action:'log', store:S.store, token:token(), ev:{ type:type, reason:reason||'', sec:sec||0 } });
+  try{ fetch(API, { method:'POST', body:body, keepalive:true }).catch(() => {}); }catch(e){}
 }
+function goAway(reason){ if(S.away || S.finished) return; S.away = true; S.awayAt = Date.now(); logEv('이탈', reason); }
+function fmtSec(n){ return n >= 60 ? Math.floor(n/60) + '분 ' + (n%60) + '초' : n + '초'; }
+function comeBack(){
+  if(!S.away) return; S.away = false;
+  const sec = Math.round((Date.now() - S.awayAt)/1000);
+  logEv('복귀', '', sec);
+  S.awayCnt = (S.awayCnt||0) + 1; S.awayTot = (S.awayTot||0) + sec;
+  if(S.finished) return;
+  $('#awSt').textContent = '누적 이탈: ' + S.awayCnt + '회 (' + fmtSec(S.awayTot) + ')';
+  $('#awayModal').classList.remove('hidden');
+}
+$('#awOk').addEventListener('click', () => $('#awayModal').classList.add('hidden'));
+function throttled(type){ const n = Date.now(); if(S.lastEv[type] && n - S.lastEv[type] < 3000) return false; S.lastEv[type] = n; return true; }
+const onVis = () => { if(document.hidden) goAway('화면숨김(앱전환·잠금)'); else comeBack(); };
+const onBlur = () => { if(!S.finished) goAway('포커스이탈'); };
+const onFocus = () => comeBack();
+const onCopy = () => { if(!S.finished && throttled('copy')) logEv('복사'); };
+const onCtx = e => { if(S.finished) return; if(e.target.closest && e.target.closest('.q .tx, .qimg, .ch')){ e.preventDefault(); if(throttled('ctx')) logEv('길게누름'); } };
+function startTrack(){
+  if(S.tracking) return; S.tracking = true; S.away = false;
+  document.addEventListener('visibilitychange', onVis); window.addEventListener('blur', onBlur); window.addEventListener('focus', onFocus);
+  document.addEventListener('copy', onCopy); document.addEventListener('contextmenu', onCtx);
+}
+function stopTrack(){
+  S.tracking = false;
+  document.removeEventListener('visibilitychange', onVis); window.removeEventListener('blur', onBlur); window.removeEventListener('focus', onFocus);
+  document.removeEventListener('copy', onCopy); document.removeEventListener('contextmenu', onCtx);
+}
+
+/* ---------- 타이머(안내용) · 상태 확인 ---------- */
+function startTimers(){ stopTimers(); tickTimer(); S.tick = setInterval(tickTimer, 500); S.poll = setInterval(pollStatus, 10000); }
 function stopTimers(){ clearInterval(S.tick); clearInterval(S.poll); }
 function tickTimer(){
   const el = $('#tm'); if(!S.startAt){ el.innerHTML = '--:--<small>안내용 남은 시간</small>'; return; }
@@ -402,16 +465,15 @@ function tickTimer(){
 async function pollStatus(){
   try{
     const res = await api({ action:'status', store:S.store, token:token() });
-    if(!res.ok) return; applyServerSoft(res);
+    if(!res.ok) return; syncClock(res); if(res.startAt) S.startAt = res.startAt;
     if(res.state === 'closed'){
-      stopTimers(); S.finished = true; window.removeEventListener('beforeunload', guard);
-      if(res.submitted){
-        showResult(res.result, S.store + ' · ' + S.name);
-      }else{ show('s-end'); }
+      stopTimers(); stopTrack(); S.finished = true; window.removeEventListener('beforeunload', guard);
+      if(res.submitted && res.result) showResult(res.result, S.store + ' · ' + S.name);
+      else if(res.submitted) showDone();
+      else show('s-end');
     }
   }catch(e){}
 }
-function applyServerSoft(res){ syncClock(res); if(res.startAt) S.startAt = res.startAt; }
 
 /* ---------- 제출 (1회, 제출 후 수정 불가) ---------- */
 $('#btnSubmit').addEventListener('click', () => {
@@ -426,21 +488,30 @@ async function doSubmit(){
   if(S.sending) return; S.sending = true;
   const go = $('#mGo'); go.disabled = true; go.textContent = '제출 중...'; $('#mBack').disabled = true; $('#examErr').classList.add('hidden');
   try{
-    const res = await api({ action:'submit', store:S.store, token:token(), answers:S.answers.slice(), mode:S.mode });
+    comeBack();
+    const res = await api({ action:'submit', store:S.store, token:token(), answers:S.answers.slice() });
     if(!res.ok) throw new Error(res.error);
-    S.finished = true; stopTimers(); clearLocal(); window.removeEventListener('beforeunload', guard);
-    $('#modal').classList.add('hidden');
-    showResult(res.result, S.store + ' · ' + S.name);
+    S.finished = true; stopTimers(); stopTrack(); clearLocal(); window.removeEventListener('beforeunload', guard);
+    $('#modal').classList.add('hidden'); $('#awayModal').classList.add('hidden');
+    showDone();
   }catch(e){
-    $('#modal').classList.add('hidden');
+    $('#modal').classList.add('hidden'); $('#awayModal').classList.add('hidden');
     const el = $('#examErr'); el.textContent = (e.message || '전송 실패') + ' — 답안은 보존되어 있습니다. 다시 제출해 주세요.'; el.classList.remove('hidden');
     if(/종료/.test(e.message||'')){ pollStatus(); }
   }finally{ S.sending = false; go.disabled = false; go.textContent = '제출하기'; $('#mBack').disabled = false; updateProgress(); }
 }
 
-/* ---------- 결과 ---------- */
+// 제출 완료: 점수·정답은 시험 종료 후 공개 → 종료되면 자동으로 결과 화면으로
+function showDone(){
+  S.finished = true; stopTimers(); stopTrack(); $('#modal').classList.add('hidden'); $('#awayModal').classList.add('hidden');
+  $('#dWho').textContent = S.store + ' · ' + S.name;
+  show('s-done');
+  S.poll = setInterval(pollStatus, 8000); pollStatus();
+}
+
+/* ---------- 결과 (시험 종료 후) ---------- */
 function showResult(r, who){
-  stopTimers(); S.finished = true; $('#modal').classList.add('hidden');
+  stopTimers(); stopTrack(); S.finished = true; $('#modal').classList.add('hidden'); $('#awayModal').classList.add('hidden');
   if(!r){ show('s-end'); return; }
   $('#rWho').textContent = who;
   $('#rScore').textContent = r.score;
@@ -458,6 +529,7 @@ function showResult(r, who){
 /* ---------- 관리자 ---------- */
 async function adminView(key){
   const label = {ready:'시험 시작 전', open:'시험 진행 중', closed:'시험 종료'};
+  const fmtS = s => s >= 60 ? Math.floor(s/60) + '분 ' + (s%60) + '초' : s + '초';
   const render = d => {
     if(!d.ok){ $('#loadMsg').textContent = d.error || '조회 실패'; show('s-load'); return false; }
     $('#aBanner').className = 'banner ' + d.state; $('#aBanner').textContent = '현재 상태: ' + label[d.state] + (d.startAt && d.state!=='ready' ? ' (시작 ' + fmtT(d.startAt) + ')' : '');
@@ -466,6 +538,10 @@ async function adminView(key){
     $('#aMeta').textContent = '입장 ' + d.started + '명 · 미제출 입장 ' + d.inProgress + '명 · 평균 ' + (d.avg==null?'-':d.avg+'점');
     $('#aNoCnt').textContent = d.notSubmitted.length;
     $('#aNo').innerHTML = d.notSubmitted.length ? d.notSubmitted.map(s=>'<span>'+esc(s)+'</span>').join('') : '<span>전원 제출 완료 🎉</span>';
+    $('#aAwayCnt').textContent = d.awayCount;
+    $('#aAway').innerHTML = d.awayTop.length ? d.awayTop.map(a =>
+      '<div class="arow"><b>'+esc(a.store)+'</b> · '+esc(a.name)+'<br><span>이탈 '+a.count+'회 · 합계 '+fmtS(a.sec)+(a.flag?' · 복사/길게누름 '+a.flag+'회':'')+(a.submitted?' (제출완료)':'')+'</span></div>').join('')
+      : '<div class="sub" style="margin:0">아직 이탈 기록이 없습니다.</div>';
     $('#aAt').textContent = '갱신: ' + fmtT(Date.now()) + ' (15초마다 자동 갱신)';
     show('s-admin'); return true;
   };
@@ -476,8 +552,8 @@ async function adminView(key){
   };
   $('#aRef').onclick = load;
   $('#aStart').onclick = () => cmd('start', '시험을 시작할까요?\n(지금부터 점장님들이 입장·응시할 수 있고, 안내용 타이머가 시작됩니다)');
-  $('#aClose').onclick = () => cmd('close', '시험을 종료할까요?\n종료 후에는 아무도 제출할 수 없고, 마지막 제출 답안으로 점수·오답노트가 공개됩니다.');
-  $('#aReopen').onclick = () => cmd('reopen', '종료를 취소하고 다시 제출을 받을까요?');
+  $('#aClose').onclick = () => cmd('close', '시험을 종료할까요?\n종료 후에는 아무도 제출할 수 없고, 제출자 화면에 점수·정답·오답노트가 공개됩니다.');
+  $('#aReopen').onclick = () => cmd('reopen', '종료를 취소하고 다시 제출을 받을까요?\n(공개된 결과는 다시 숨겨집니다)');
   await load(); setInterval(load, 15000);
 }
 
