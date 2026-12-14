@@ -102,6 +102,7 @@ button.ghost{width:100%;padding:14px;border:2px solid var(--red);border-radius:1
 /* 제출 확인 모달 */
 #modal,#noticeModal,#awayModal{position:fixed;inset:0;background:rgba(35,24,21,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
 .mbox{background:#fff;border-radius:16px;padding:22px 18px 18px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.plb{font-size:13.5px;font-weight:700;color:var(--ink);margin:10px 0 6px;word-break:keep-all}
 .nlist{margin:0 0 14px;padding:0;list-style:none;font-size:14px;line-height:1.55}
 .nlist li{position:relative;padding:0 0 7px 14px;word-break:keep-all}
 .nlist li:before{content:'';position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--red)}
@@ -202,7 +203,7 @@ button.ghost{width:100%;padding:14px;border:2px solid var(--red);border-radius:1
     </div>
     <h2 style="font-size:17px;margin:20px 4px 10px">오답노트</h2>
     <div id="rWrong"></div>
-    <p class="notice" style="text-align:center">※ 문항 번호는 종이 시험지(원래 번호) 기준입니다. 휴대폰에서 문제를 보며 푸신 경우 화면에 보인 순서와 다를 수 있습니다. 결과는 운영지원팀에 자동 전달되었습니다.</p>
+    <p class="notice" style="text-align:center">※ 문제와 보기 순서는 응시자마다 달라, 오답노트의 문항 번호는 시험 화면에 보인 번호와 다를 수 있습니다. 결과는 운영지원팀에 자동 전달되었습니다.</p>
   </div>
 </div>
 
@@ -396,7 +397,12 @@ function renderQuestions(){
       const on = String(S.answers[i]).split(','), t = q.multi ? 'checkbox' : 'radio';
       body = q.choices.map((c,k) => '<label class="ch nosel'+(on.indexOf(String(c.v))>=0?' on':'')+'"><input type="'+t+'" name="q'+i+'" value="'+c.v+'"'+(on.indexOf(String(c.v))>=0?' checked':'')+'><span>'+CIRC[k]+' '+esc(c.t)+'</span></label>').join('');
     }else{
-      body = '<input type="text" placeholder="정답을 입력하세요" value="'+esc(S.answers[i])+'" autocomplete="off">';
+      if(q.parts){
+        const pv = splitParts(S.answers[i], q.parts.length);
+        body = q.parts.map((lb,k) => '<div class="plb nosel">'+esc(lb)+'</div><input type="text" class="part" data-k="'+k+'" placeholder="정답을 입력하세요" value="'+esc(pv[k])+'" autocomplete="off">').join('');
+      }else{
+        body = '<input type="text" placeholder="정답을 입력하세요" value="'+esc(S.answers[i])+'" autocomplete="off">';
+      }
     }
     return '<div class="q" data-i="'+i+'"><div class="no">Q'+(pos+1)+(q.type==='short'?' · 단답형':'')+(q.type==='mc'?'<span class="tag">'+(q.multi?'모두 고르시오':'1개만 고르시오')+'</span>':'')+'</div><div class="tx nosel">'+esc(q.q)+'</div>'+(q.img==='logo'?'<img class="qimg nosel" src="'+LOGO+'" alt="">':'')+body+'</div>';
   }).join('');
@@ -410,8 +416,19 @@ $('#qbox').addEventListener('change', e => {
 });
 $('#qbox').addEventListener('input', e => {
   const q = e.target.closest('[data-i]'); if(!q || e.target.type !== 'text') return;
-  S.answers[+q.dataset.i] = e.target.value; changed();
+  if(e.target.classList.contains('part')){
+    const vals = Array.from(q.querySelectorAll('input.part')).map(x => x.value.replace(/ \/ /g,'/'));
+    S.answers[+q.dataset.i] = vals.some(v => v.trim() !== '') ? vals.join(' / ') : '';
+  }else{
+    S.answers[+q.dataset.i] = e.target.value;
+  }
+  changed();
 });
+function splitParts(a, n){
+  const t = String(a || '').split(' / '), r = [];
+  for(let k = 0; k < n; k++) r.push(k < n - 1 ? (t[k] || '') : t.slice(k).join(' / '));
+  return r;
+}
 function changed(){ saveLocal(); updateProgress(); }
 function answered(){ return S.answers.filter(a => String(a).trim() !== '').length; }
 function updateProgress(){
